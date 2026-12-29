@@ -1,0 +1,32 @@
+{
+  "name": "stylelens",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    {
+      "pattern": "stylelens.windseed.app/*",
+      "zone_name": "windseed.app"
+    }
+  ],
+  "assets": {
+    "directory": "./public"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stylelens-db",
+      "database_id": "1bb1a5c4-22ce-4fa0-bb6b-288970db2b62"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WINDSEED_AUTH",
+      "service": "windseed-app"
+    }
+  ],
+  "vars": {
+    "WINDSEED_ACCOUNT_ORIGIN": "https://windseed.app",
+    "AMO_INSTALL_URL": "https://github.com/WooodHead/stylelens/releases/tag/v1.0.0"
+  }
+}

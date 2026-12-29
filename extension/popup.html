@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StyleLens Inspector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-32.png" alt="StyleLens" width="22" height="22">
+      <span class="brand-name">StyleLens</span>
+    </div>
+    <span id="tier-badge" class="tier-badge tier-free">Free</span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Inspector sections">
+    <button type="button" class="tab is-active" data-tab="inspect" role="tab" aria-selected="true">Inspect</button>
+    <button type="button" class="tab" data-tab="tokens" role="tab" aria-selected="false">Tokens</button>
+    <button type="button" class="tab" data-tab="audit" role="tab" aria-selected="false">Audit</button>
+    <button type="button" class="tab" data-tab="license" role="tab" aria-selected="false">Pro</button>
+  </nav>
+
+  <main class="content">
+    <div id="status-bar" class="status-bar" hidden></div>
+
+    <section id="panel-inspect" class="panel is-active" role="tabpanel">
+      <button type="button" id="btn-toggle-inspect" class="btn btn-primary btn-block">Start Hover Inspector</button>
+      <p class="hint-line">Hover any element to view CSS, box size, font &amp; WCAG contrast. Click to lock; press Esc to stop.</p>
+
+      <div id="locked-card" class="card">
+        <div class="card-head">
+          <span class="card-title">Locked Element</span>
+          <button type="button" id="btn-copy-css" class="btn btn-ghost btn-sm" disabled>Copy CSS</button>
+        </div>
+        <div id="locked-summary" class="empty-state">No element locked yet. Start the inspector and click any element on the page.</div>
+        <pre id="locked-css" class="code-box" hidden></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Page Snapshot</span>
+          <button type="button" id="btn-scan-page" class="btn btn-ghost btn-sm">Scan Page</button>
+        </div>
+        <div id="snapshot-colors" class="swatch-row"></div>
+        <div id="snapshot-fonts" class="meta-list"></div>
+      </div>
+    </section>
+
+    <section id="panel-tokens" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Design System Tokens</span>
+          <button type="button" id="btn-rescan-tokens" class="btn btn-ghost btn-sm">Rescan</button>
+        </div>
+        <div id="tokens-stats" class="stat-line">Scan the active page to extract colors, typography, radii &amp; spacing.</div>
+        <pre id="tokens-preview" class="code-box" hidden></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Export Formats</span>
+          <span class="pro-tag">PRO</span>
+        </div>
+        <div class="export-grid">
+          <button type="button" class="btn btn-outline export-btn" data-export="cssVars">CSS Variables</button>
+          <button type="button" class="btn btn-outline export-btn" data-export="tailwindV4">Tailwind v4</button>
+          <button type="button" class="btn btn-outline export-btn" data-export="tailwindV3">Tailwind v3</button>
+          <button type="button" class="btn btn-outline export-btn" data-export="w3cJson">W3C JSON</button>
+        </div>
+        <div id="tokens-cta" class="upsell-box">
+          <p class="upsell-text">Unlock unlimited full exports in all 4 formats with a one-time $19 Pro license.</p>
+          <button type="button" class="btn btn-amber btn-block open-pricing">Unlock Pro — $19 Lifetime</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-audit" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Tailwind Utility Conversion</span>
+          <span class="pro-tag">PRO</span>
+        </div>
+        <pre id="tailwind-box" class="code-box">Lock an element first to convert computed CSS into clean Tailwind classes.</pre>
+        <button type="button" id="btn-copy-tailwind" class="btn btn-outline btn-sm btn-block" disabled>Copy Full Tailwind Classes</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">WCAG Contrast Audit</span>
+          <span class="pro-tag">PRO</span>
+        </div>
+        <div id="audit-stats" class="stat-line">Scan the active page to inspect contrast ratios across visible text.</div>
+        <div id="audit-list" class="audit-list"></div>
+        <div class="row-actions">
+          <button type="button" id="btn-dl-csv" class="btn btn-outline btn-sm" disabled>Download CSV</button>
+          <button type="button" id="btn-dl-md" class="btn btn-outline btn-sm" disabled>Download Markdown</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Inline SVG Assets</span>
+          <span id="svg-count" class="stat-pill">0</span>
+        </div>
+        <div id="svg-list" class="meta-list">Scan the page to list inline SVG marks and icons.</div>
+      </div>
+    </section>
+
+    <section id="panel-license" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">License Status</span>
+          <span id="license-state-pill" class="stat-pill">Free</span>
+        </div>
+        <p id="license-desc" class="hint-line">Enter your SL-PRO license key to unlock full design token exports, Tailwind conversion, WCAG CSV/Markdown reports, and SVG extraction forever.</p>
+        <label class="field-label" for="license-input">License Key</label>
+        <input id="license-input" class="text-input" type="text" placeholder="SL-PRO-..." autocomplete="off" spellcheck="false">
+        <button type="button" id="btn-activate" class="btn btn-primary btn-block">Activate License</button>
+        <button type="button" id="btn-deactivate" class="btn btn-ghost btn-sm btn-block" hidden>Remove Saved Key</button>
+      </div>
+
+      <div class="card">
+        <p class="upsell-text">No key yet? One-time payment, lifetime updates, zero monthly subscriptions.</p>
+        <button type="button" class="btn btn-amber btn-block open-pricing">Buy Pro Lifetime — $19</button>
+        <button type="button" id="btn-open-account" class="btn btn-ghost btn-sm btn-block">Retrieve Existing Key</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="lib/engine.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
