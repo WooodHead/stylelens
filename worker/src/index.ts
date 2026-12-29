@@ -1,4 +1,4 @@
-// StyleLens Cloudflare Worker 入口：落地页、许可证签发/核验 API、Google SSO 与 Dodo 结账代理
+// StyleLens Cloudflare Worker 入口：实时网页分析 API、落地页、许可证签发/核验与 Dodo 结账代理
 
 import {
   PLAN_SLUG,
@@ -12,13 +12,21 @@ import {
   type Env,
 } from './auth';
 import {
+  buildPublicInspectResponse,
+  extractStylesheetUrls,
+  extractTokensFromHtmlAndCss,
+  safeFetchText,
+  validateTargetUrl,
+} from './inspector';
+import {
   renderAccountPage,
   renderLandingPage,
   renderPrivacyPage,
   renderTermsPage,
 } from './pages';
 
-const DEFAULT_AMO_URL = 'https://addons.mozilla.org/en-US/firefox/addon/stylelens/';
+const DEFAULT_AMO_URL = 'https://github.com/WooodHead/stylelens/releases/tag/v1.0.0';
+const INDEXNOW_KEY = 'a9e41d7c3f8b2056e1c84a2d9f703b14';
 
 function json(data: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
@@ -71,7 +79,33 @@ export default {
     const amoUrl = env.AMO_INSTALL_URL || DEFAULT_AMO_URL;
 
     if (pathname === '/health') {
-      return json({ ok: true, product: PRODUCT_ID });
+      return json({ ok: true, product: PRODUCT_ID, version: '1.1.0' });
+    }
+
+    if (pathname === `/${INDEXNOW_KEY}.txt`) {
+      return new Response(INDEXNOW_KEY, {
+        headers: { 'content-type': 'text/plain; charset=utf-8' },
+      });
+    }
+
+    if (pathname === '/llms.txt') {
+      const body = [
+        '# StyleLens',
+        '',
+        '> Zero-install live Web URL Design-Token & WCAG Contrast Inspector, plus optional Firefox & Chromium MV3 extension.',
+        '',
+        '- Website & live URL inspector: https://stylelens.windseed.app/',
+        '- Account & license keys: https://stylelens.windseed.app/account',
+        '- Extension downloads (Firefox & Chromium v1.0.0): https://github.com/WooodHead/stylelens/releases/tag/v1.0.0',
+        '- Pricing: Free core inspector; optional $19 one-time Pro Lifetime license for full CSS vars, Tailwind v4 @theme, Tailwind v3 config, W3C Design Tokens JSON, WCAG contrast CSV/Markdown audit reports, and inline SVG extraction.',
+        '- Live API endpoint: POST https://stylelens.windseed.app/api/inspect (JSON body `{ "url": "https://example.com" }`; optional `"licenseKey"` unlocks full Pro output).',
+        '',
+        '## Privacy & Notes',
+        '',
+        '- Public HTML/CSS is fetched strictly on demand and never stored.',
+        '- Contrast audit outputs are for engineering and design review only and do not constitute formal legal accessibility certification.',
+      ].join('\n');
+      return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     }
 
     if (pathname === '/robots.txt') {
@@ -89,6 +123,65 @@ export default {
         `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,
         { headers: { 'content-type': 'application/xml; charset=utf-8' } },
       );
+    }
+
+    if (pathname === '/api/upsell-event' && method === 'POST') {
+      await recordFunnelEvent(env, 'web_export_upsell');
+      return json({ ok: true });
+    }
+
+    if (pathname === '/api/inspect') {
+      const cors = corsHeaders(request);
+      if (method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405, cors);
+
+      let rawUrl = '';
+      let rawKey = '';
+      try {
+        const body = (await request.json()) as { url?: string; licenseKey?: string };
+        rawUrl = String(body.url || '');
+        rawKey = String(body.licenseKey || '').trim();
+      } catch {
+        return json({ ok: false, error: 'Invalid JSON request body.' }, 400, cors);
+      }
+
+      let target: URL;
+      try {
+        target = validateTargetUrl(rawUrl);
+      } catch (err) {
+        return json({ ok: false, error: err instanceof Error ? err.message : 'Invalid URL.' }, 400, cors);
+      }
+
+      await recordFunnelEvent(env, 'web_inspect_run');
+
+      let proUnlocked = false;
+      if (rawKey) {
+        const check = await verifyLicenseKey(env, rawKey);
+        proUnlocked = Boolean(check.valid);
+      }
+
+      try {
+        const page = await safeFetchText(target.toString(), 600_000, 8000);
+        const cssUrls = extractStylesheetUrls(page.finalUrl, page.text);
+        const settled = await Promise.allSettled(
+          cssUrls.map((cssUrl) => safeFetchText(cssUrl, 300_000, 6000)),
+        );
+        const cssChunks = settled
+          .filter((r): r is PromiseFulfilledResult<{ finalUrl: string; contentType: string; text: string }> => r.status === 'fulfilled')
+          .map((r) => r.value.text);
+
+        const extracted = extractTokensFromHtmlAndCss(page.finalUrl, page.text, cssChunks);
+        if (proUnlocked) {
+          await recordFunnelEvent(env, 'web_export_pro');
+        }
+        return json(buildPublicInspectResponse(extracted, proUnlocked), 200, cors);
+      } catch (err) {
+        return json(
+          { ok: false, error: err instanceof Error ? err.message : 'Could not fetch target site.' },
+          422,
+          cors,
+        );
+      }
     }
 
     if (pathname === '/api/license/verify') {

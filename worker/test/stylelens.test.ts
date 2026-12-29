@@ -5,6 +5,12 @@ import {
   isValidLicenseFormat,
   sha256Hex,
 } from '../src/auth';
+import {
+  buildPublicInspectResponse,
+  extractStylesheetUrls,
+  extractTokensFromHtmlAndCss,
+  validateTargetUrl,
+} from '../src/inspector';
 import { renderAccountPage, renderLandingPage } from '../src/pages';
 import { readFileSync } from 'node:fs';
 
@@ -103,6 +109,60 @@ describe('StyleLens engine', () => {
   });
 });
 
+describe('StyleLens web URL inspector & SSRF guards', () => {
+  it('blocks private, loopback, IP literal, credentialed, and non-default port URLs', () => {
+    const blocked = [
+      'http://169.254.169.254/latest/meta-data',
+      'http://127.0.0.1/',
+      'http://localhost:8787/',
+      'https://internal.local/',
+      'https://[::1]/',
+      'https://user:pass@example.com/',
+      'https://example.com:8080/',
+      'ftp://example.com/file',
+      'http://2130706433/',
+    ];
+    for (const bad of blocked) {
+      expect(() => validateTargetUrl(bad)).toThrow();
+    }
+    expect(validateTargetUrl('tailwindcss.com').toString()).toBe('https://tailwindcss.com/');
+    expect(validateTargetUrl('https://linear.app/pricing').toString()).toBe('https://linear.app/pricing');
+  });
+
+  it('extracts tokens safely and gates Pro payloads strictly on the server', () => {
+    const html = `
+      <html><head><title>Demo Site</title>
+      <link rel="stylesheet" href="/app.css">
+      <link rel="stylesheet" href="http://127.0.0.1/secret.css">
+      <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+      <style>body { background: #fafaf8; color: #14161a; font-family: "Inter", sans-serif; border-radius: 8px; gap: 16px; } .btn { background: #0f766e; color: #fff; }</style>
+      </head><body><svg width="24" height="24" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg></body></html>
+    `;
+    const urls = extractStylesheetUrls('https://demo.example.com/', html);
+    expect(urls).toContain('https://demo.example.com/app.css');
+    expect(urls.some((u) => u.includes('127.0.0.1'))).toBe(false);
+
+    const full = extractTokensFromHtmlAndCss('https://demo.example.com/', html, ['.muted { color: #9ca3af; }']);
+    expect(full.colors.some((c) => c.hex === '#0F766E')).toBe(true);
+    expect(full.fonts.some((f) => f.name === 'Space Grotesk')).toBe(true);
+    expect(full.svgs.length).toBe(1);
+
+    const freeResp = buildPublicInspectResponse(full, false) as Record<string, any>;
+    expect(freeResp.proUnlocked).toBe(false);
+    expect(freeResp.exports).toBeUndefined();
+    expect(freeResp.auditCsv).toBeUndefined();
+    expect(freeResp.auditMarkdown).toBeUndefined();
+    expect(freeResp.svgs[0].markup).toBeUndefined();
+    expect(freeResp.exportsPreview).toContain(':root');
+
+    const proResp = buildPublicInspectResponse(full, true) as Record<string, any>;
+    expect(proResp.proUnlocked).toBe(true);
+    expect(proResp.exports.tailwindV4).toContain('@theme {');
+    expect(proResp.auditCsv).toContain('Foreground,Background');
+    expect(proResp.svgs[0].markup).toContain('<svg');
+  });
+});
+
 describe('StyleLens worker auth & pages', () => {
   it('generates valid SL-PRO license keys and hashes consistently', async () => {
     const { plain, prefix } = generateLicenseKey();
@@ -119,7 +179,7 @@ describe('StyleLens worker auth & pages', () => {
 
   it('emits valid inline JavaScript on landing and account pages', () => {
     for (const html of [
-      renderLandingPage('https://addons.mozilla.org/en-US/firefox/addon/stylelens/'),
+      renderLandingPage('https://github.com/WooodHead/stylelens/releases/tag/v1.0.0'),
       renderAccountPage(),
     ]) {
       const m = html.match(/<script>([\s\S]*?)<\/script>/);

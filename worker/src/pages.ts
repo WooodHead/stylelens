@@ -1,5 +1,5 @@
 // StyleLens 页面渲染层：独立暖纸白(#FAFAF8) + 深墨色(#14161A) + 翠青(#0F766E) + 琥珀(#D97706)视觉体系
-// 避开竞品深蓝渐变与薄荷绿，也与兄弟产品完全区分；零左侧彩条、零卡片套卡片。
+// 零左侧彩条、零卡片套卡片，首屏内置无需安装的实时网页地址设计变量与对比度检测台。
 
 export function escapeHtml(input: string): string {
   return input
@@ -41,7 +41,7 @@ html, body {
 }
 a { color: var(--teal); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.wrap { width: min(1080px, 100% - 36px); margin: 0 auto; }
+.wrap { width: min(1100px, 100% - 36px); margin: 0 auto; }
 .nav {
   display: flex;
   align-items: center;
@@ -88,20 +88,22 @@ a:hover { text-decoration: underline; }
   text-decoration: none;
   transition: background 140ms ease, border-color 140ms ease;
 }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn:hover { text-decoration: none; }
 .btn-teal { background: var(--teal); color: #ffffff; }
-.btn-teal:hover { background: var(--teal-dark); }
+.btn-teal:hover:not(:disabled) { background: var(--teal-dark); }
 .btn-amber { background: var(--amber); color: #ffffff; }
-.btn-amber:hover { background: var(--amber-dark); }
+.btn-amber:hover:not(:disabled) { background: var(--amber-dark); }
 .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
-.btn-outline:hover { background: #f3f3ee; }
-.btn-sm { padding: 8px 14px; font-size: 13px; }
+.btn-outline:hover:not(:disabled) { background: #f3f3ee; }
+.btn-sm { padding: 8px 13px; font-size: 13px; }
+.btn-xs { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 44px;
-  align-items: center;
-  padding: 46px 0 60px;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 40px;
+  align-items: start;
+  padding: 40px 0 56px;
 }
 .eyebrow {
   display: inline-block;
@@ -115,7 +117,7 @@ a:hover { text-decoration: underline; }
 h1 {
   margin: 0 0 18px;
   font-family: var(--font-display);
-  font-size: clamp(34px, 4.6vw, 52px);
+  font-size: clamp(32px, 4.4vw, 50px);
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-style: normal;
@@ -123,10 +125,10 @@ h1 {
   min-width: 0;
 }
 .lead {
-  margin: 0 0 28px;
-  font-size: 17px;
+  margin: 0 0 26px;
+  font-size: 16.5px;
   color: var(--muted);
-  max-width: 52ch;
+  max-width: 50ch;
 }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .meta-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
@@ -135,13 +137,16 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
 }
 .wb-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 .wb-title {
   font-family: var(--font-mono);
@@ -149,27 +154,27 @@ h1 {
   font-weight: 600;
   color: var(--muted);
 }
-.wb-stage {
+.url-form {
   display: flex;
+  gap: 8px;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px;
+}
+.url-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
   background: var(--paper);
-  border-radius: 10px;
-  margin-bottom: 14px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
 }
-.sample-btn {
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  border: 0;
-  cursor: pointer;
-}
-.sample-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.url-input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.sample-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.try-label { font-size: 12px; color: var(--muted); }
 .preset-btn {
-  padding: 6px 11px;
+  padding: 4px 10px;
   font-size: 12px;
   font-weight: 600;
   font-family: var(--font-mono);
@@ -180,32 +185,113 @@ h1 {
   cursor: pointer;
   white-space: nowrap;
 }
+.preset-btn:hover { background: #efefe9; }
 .preset-btn.is-active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+.stats-bar {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.swatch-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+.font-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.font-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.fmt-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .code-out {
   margin: 0;
-  padding: 14px;
+  padding: 13px;
   background: var(--code-bg);
   color: var(--code-fg);
   border-radius: 10px;
   font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: 11.5px;
+  line-height: 1.5;
   overflow-x: auto;
+  max-height: 210px;
+  overflow-y: auto;
   white-space: pre-wrap;
   word-break: break-word;
 }
+.action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.audit-mini { display: flex; flex-direction: column; gap: 5px; }
+.audit-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
 .contrast-pill {
   display: inline-block;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .pill-pass { background: var(--teal-soft); color: var(--teal-dark); }
 .pill-fail { background: #fef2f2; color: #991b1b; }
-section.band { padding: 56px 0; }
-.band-head { max-width: 60ch; margin-bottom: 30px; }
+.pill-pro { background: var(--amber-soft); color: #92400e; }
+.key-inline { display: flex; gap: 7px; align-items: center; padding-top: 4px; }
+.link-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--teal);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.upsell-note {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--amber-soft);
+  color: #78350f;
+  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+section.band { padding: 52px 0; }
+.band-head { max-width: 60ch; margin-bottom: 28px; }
 h2 {
   margin: 0 0 10px;
   font-family: var(--font-display);
@@ -235,7 +321,7 @@ h2 {
 .price-sub { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
 ul.feat { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
 ul.feat li::before { content: "✓ "; color: var(--teal); font-weight: 700; }
-.status-msg { margin-top: 12px; font-size: 13px; color: var(--muted); min-height: 20px; }
+.status-msg { margin-top: 4px; font-size: 13px; color: var(--muted); min-height: 18px; }
 .status-msg.err { color: #b91c1c; }
 .key-box {
   padding: 14px;
@@ -265,9 +351,10 @@ footer {
 }
 .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
 .foot-links a { color: var(--muted); white-space: nowrap; }
-@media (max-width: 820px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 28px 0 44px; }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 26px 0 42px; }
   .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .url-form { flex-direction: column; align-items: stretch; }
   .nav-links { gap: 12px; font-size: 13px; }
   .nav-links .hide-sm { display: none; }
 }
@@ -306,7 +393,7 @@ function layout(title: string, description: string, body: string, script = ''): 
     </header>
     ${body}
     <footer>
-      <span>StyleLens by WindSeed — 100% local page inspection. Zero browsing history collected.</span>
+      <span>StyleLens by WindSeed — Public URL scans run on demand and are never stored.</span>
       <div class="foot-links">
         <a href="/account">Account</a>
         <a href="/privacy">Privacy</a>
@@ -326,52 +413,96 @@ export function renderLandingPage(amoUrl: string): string {
     <main>
       <section class="hero">
         <div>
-          <span class="eyebrow">FIREFOX MV3 EXTENSION</span>
-          <h1>Inspect CSS, Tailwind tokens &amp; WCAG contrast in one click.</h1>
-          <p class="lead">Hover any live element to read computed styles, fonts, spacing, and contrast ratios. Export clean CSS variables, Tailwind v4 themes, W3C JSON tokens, and client-ready contrast audit reports locally.</p>
+          <span class="eyebrow">WEB URL INSPECTOR + FIREFOX &amp; CHROMIUM EXTENSION</span>
+          <h1>Extract CSS, Tailwind tokens &amp; WCAG audits from any URL.</h1>
+          <p class="lead">Paste any public website to extract colors, fonts, spacing, radii, WCAG 2.1 contrast ratios, and inline SVGs instantly — zero install required on Chrome, Safari, Firefox, or mobile. Also includes the local browser extension bundle.</p>
           <div class="hero-cta">
-            <a class="btn btn-teal" href="${safeAmo}">Download Extension (v1.0.0)</a>
             <button type="button" class="btn btn-amber" id="hero-buy-btn">Unlock Pro — $19 Lifetime</button>
+            <a class="btn btn-outline" href="${safeAmo}">Download Extension (v1.0.0)</a>
           </div>
-          <p class="meta-note">Free core hover inspector forever. Optional one-time $19 Pro license for exports &amp; audits — zero subscriptions.</p>
+          <p class="meta-note">Free preview on any URL forever. One-time $19 Pro key unlocks both the Web Inspector exports and the browser extension — zero subscriptions.</p>
           <div id="hero-status" class="status-msg"></div>
         </div>
 
-        <div class="workbench" aria-label="Interactive StyleLens Preview">
+        <div class="workbench" id="live-inspector" aria-label="Live URL Design-Token Inspector">
           <div class="wb-head">
-            <span class="wb-title">LIVE OUTPUT PREVIEW</span>
-            <span id="wb-badge" class="contrast-pill pill-pass">5.47:1 AA</span>
+            <span class="wb-title">LIVE URL INSPECTOR</span>
+            <span id="wb-tier-pill" class="contrast-pill pill-pass">FREE PREVIEW</span>
           </div>
-          <div class="sample-controls" role="group" aria-label="Sample presets">
-            <button type="button" class="preset-btn is-active" data-preset="cta">Primary Button</button>
-            <button type="button" class="preset-btn" data-preset="card">Badge Pill</button>
-            <button type="button" class="preset-btn" data-preset="warn">Low-Contrast Link</button>
+
+          <form class="url-form" id="inspect-form">
+            <input id="inspect-url" class="url-input" type="text" placeholder="https://tailwindcss.com" value="https://stylelens.windseed.app" autocomplete="off" spellcheck="false" aria-label="Website URL to inspect">
+            <button type="submit" class="btn btn-teal btn-sm" id="btn-inspect">Inspect URL</button>
+          </form>
+
+          <div class="sample-controls" role="group" aria-label="Quick try websites">
+            <span class="try-label">Try:</span>
+            <button type="button" class="preset-btn is-active" data-url="https://stylelens.windseed.app">stylelens</button>
+            <button type="button" class="preset-btn" data-url="https://tailwindcss.com">tailwindcss.com</button>
+            <button type="button" class="preset-btn" data-url="https://linear.app">linear.app</button>
           </div>
-          <div class="wb-stage">
-            <button type="button" id="wb-sample" class="sample-btn" style="background:#0F766E;color:#FFFFFF;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;">Start Free Trial</button>
-            <span id="wb-meta" class="wb-title">14px · w600 · #FFFFFF / #0F766E</span>
+
+          <div id="wb-status" class="status-msg">Enter any public website URL above and click Inspect URL.</div>
+          <div id="wb-stats" class="stats-bar" hidden></div>
+          <div id="wb-colors" class="swatch-row"></div>
+          <div id="wb-fonts" class="font-row"></div>
+
+          <div class="fmt-tabs" role="tablist" aria-label="Export formats">
+            <button type="button" class="preset-btn is-active" data-fmt="cssVars">:root CSS</button>
+            <button type="button" class="preset-btn" data-fmt="tailwindV4">Tailwind v4</button>
+            <button type="button" class="preset-btn" data-fmt="tailwindV3">Tailwind v3</button>
+            <button type="button" class="preset-btn" data-fmt="w3cJson">W3C JSON</button>
           </div>
-          <pre id="wb-code" class="code-out"></pre>
+
+          <pre id="wb-code" class="code-out">/* Sample CSS custom properties output */
+:root {
+  --color-1: #0F766E;
+  --color-2: #14161A;
+  --color-3: #FAFAF8;
+  --font-sans: "Space Grotesk", sans-serif;
+}</pre>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-outline btn-xs" id="btn-copy-fmt">Copy Export</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-dl-csv">Contrast CSV</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-dl-md">Contrast Markdown</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-copy-svg">SVGs</button>
+          </div>
+
+          <div id="wb-audit" class="audit-mini"></div>
+
+          <div id="wb-upsell" class="upsell-note" hidden>
+            <span id="wb-upsell-text">Full 4-format exports, audit downloads &amp; SVG markup require a one-time $19 Pro key.</span>
+            <button type="button" class="btn btn-amber btn-xs" id="btn-upsell-buy">Unlock $19</button>
+          </div>
+
+          <div>
+            <button type="button" class="link-btn" id="btn-toggle-key">Have an SL-PRO key? Activate on web</button>
+            <div class="key-inline" id="key-inline-box" hidden>
+              <input id="web-key-input" class="url-input" type="text" placeholder="SL-PRO-..." autocomplete="off" spellcheck="false" aria-label="StyleLens Pro license key">
+              <button type="button" class="btn btn-teal btn-xs" id="btn-web-activate">Activate</button>
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="features" class="band">
         <div class="band-head">
           <h2>Built for frontend engineers, designers &amp; agencies.</h2>
-          <p>Runs locally on the active tab with minimal permissions. No remote scripts, no page tracking, no bloated browser suite.</p>
+          <p>Use the live Web URL Inspector anywhere right now, or run the local extension for element-by-element hover inspection.</p>
         </div>
         <div class="grid-3">
           <article class="card">
-            <h3>Live Hover Inspector</h3>
-            <p>Isolated Shadow DOM overlay shows selector, dimensions, font family, weight, color swatches, and exact WCAG contrast on every element without breaking page CSS.</p>
+            <h3>Zero-Install URL Scan</h3>
+            <p>Fetch public HTML and stylesheets on demand to pull exact HEX palettes, Google and CSS font families, border radii, and spacing scales in seconds.</p>
           </article>
           <article class="card">
             <h3>4 Design-Token Exports</h3>
-            <p>Scan up to 1,500 visible nodes and generate ready-to-paste CSS Custom Properties, Tailwind v4 @theme blocks, Tailwind v3 configs, and W3C Design Tokens JSON.</p>
+            <p>Generate ready-to-paste CSS Custom Properties, Tailwind v4 @theme blocks, Tailwind v3 configs, and W3C Design Tokens JSON in one click.</p>
           </article>
           <article class="card">
-            <h3>Contrast Audit &amp; SVGs</h3>
-            <p>Flag failing WCAG AA/AAA text pairs sorted worst-first. Export CSV or Markdown client audit reports and copy detected inline SVG icons in one click.</p>
+            <h3>Contrast Matrix &amp; SVGs</h3>
+            <p>Spot failing WCAG 2.1 AA/AAA color pairs sorted worst-first. Export CSV or Markdown client audit reports and copy detected inline SVG icons.</p>
           </article>
         </div>
       </section>
@@ -379,21 +510,21 @@ export function renderLandingPage(amoUrl: string): string {
       <section id="pricing" class="band">
         <div class="band-head">
           <h2>Simple one-time pricing. Pay once, keep forever.</h2>
-          <p>Test the free hover inspector on your own sites first. Upgrade only when you need design token exports, Tailwind conversion, or audit reports.</p>
+          <p>One SL-PRO license key unlocks full exports on both the Web URL Inspector and the Firefox/Chromium extension.</p>
         </div>
         <div class="grid-2">
           <article class="card">
-            <h3>Free Core</h3>
+            <h3>Free Preview</h3>
             <div class="price-num">$0</div>
             <p class="price-sub">No account required</p>
             <ul class="feat">
-              <li>Live hover CSS, font &amp; box inspector</li>
-              <li>Real-time WCAG contrast badge on hover</li>
-              <li>Copy clean computed CSS block</li>
-              <li>Top page color swatches &amp; font snapshot</li>
-              <li>Contrast pass/fail summary counts</li>
+              <li>Live URL design-token preview on any browser</li>
+              <li>Top 6 colors (click to copy HEX) &amp; top 4 fonts</li>
+              <li>Sample CSS custom properties snippet</li>
+              <li>Top 3 WCAG 2.1 contrast findings &amp; SVG count</li>
+              <li>Free core hover inspector in the browser extension</li>
             </ul>
-            <a class="btn btn-outline" href="${safeAmo}">Download Free Extension</a>
+            <a class="btn btn-outline" href="#live-inspector">Try Live Inspector</a>
           </article>
 
           <article class="card">
@@ -401,11 +532,11 @@ export function renderLandingPage(amoUrl: string): string {
             <div class="price-num">$19</div>
             <p class="price-sub">One-time payment · lifetime updates</p>
             <ul class="feat">
-              <li>Everything in Free Core</li>
-              <li>Full element-to-Tailwind utility conversion</li>
-              <li>CSS Variables, Tailwind v4, Tailwind v3 &amp; W3C JSON exports</li>
-              <li>Full WCAG contrast audit CSV &amp; Markdown downloads</li>
-              <li>One-click inline SVG markup extraction</li>
+              <li>Everything in Free Preview (Web + Extension)</li>
+              <li>Full 24-color, 8-font, radius &amp; spacing extraction</li>
+              <li>Copy &amp; download :root CSS, Tailwind v4, v3 &amp; W3C JSON</li>
+              <li>Full WCAG contrast audit CSV &amp; Markdown reports</li>
+              <li>One-click inline SVG markup copy &amp; Tailwind classes</li>
             </ul>
             <button type="button" class="btn btn-amber" id="pricing-buy-btn">Buy Pro Lifetime — $19</button>
             <div id="pricing-status" class="status-msg"></div>
@@ -417,93 +548,159 @@ export function renderLandingPage(amoUrl: string): string {
 
   const script = `
 (function() {
-  const presets = {
-    cta: {
-      label: 'Start Free Trial',
-      style: { background: '#0F766E', color: '#FFFFFF', borderRadius: '8px', padding: '10px 18px', fontSize: '14px', fontWeight: '600' },
-      meta: '14px · w600 · #FFFFFF / #0F766E',
-      badge: '5.47:1 AA',
-      pass: true,
-      out: [
-        '/* Tailwind classes */',
-        'inline-flex items-center px-[18px] py-2.5 text-sm font-semibold text-[#FFFFFF] bg-[#0F766E] rounded-lg',
-        '',
-        '/* Tailwind v4 @theme */',
-        '@theme {',
-        '  --color-brand-1: #0F766E;',
-        '  --color-brand-2: #FFFFFF;',
-        '  --radius-1: 8px;',
-        '}'
-      ].join('\\n')
-    },
-    card: {
-      label: 'PRO LIFETIME',
-      style: { background: '#FFFBEB', color: '#92400E', borderRadius: '999px', padding: '6px 14px', fontSize: '12px', fontWeight: '700' },
-      meta: '12px · w700 · #92400E / #FFFBEB',
-      badge: '6.84:1 AA',
-      pass: true,
-      out: [
-        '/* Tailwind classes */',
-        'inline-block px-3.5 py-1.5 text-xs font-bold text-[#92400E] bg-[#FFFBEB] rounded-full',
-        '',
-        '/* CSS Custom Properties */',
-        ':root {',
-        '  --color-1: #FFFBEB;',
-        '  --color-2: #92400E;',
-        '  --radius-1: 999px;',
-        '}'
-      ].join('\\n')
-    },
-    warn: {
-      label: 'Read release notes',
-      style: { background: '#FFFFFF', color: '#9CA3AF', borderRadius: '4px', padding: '6px 10px', fontSize: '13px', fontWeight: '500' },
-      meta: '13px · w500 · #9CA3AF / #FFFFFF',
-      badge: '2.54:1 FAIL',
-      pass: false,
-      out: [
-        '/* WCAG Contrast Audit Finding */',
-        'Status: FAIL (minimum 4.5:1 required for 13px text)',
-        'Measured: 2.54:1 (#9CA3AF on #FFFFFF)',
-        '',
-        '/* Suggestion */',
-        'Darken text token to #525866 (7.13:1 AAA)'
-      ].join('\\n')
-    }
-  };
+  var lastData = null;
+  var activeFmt = 'cssVars';
+  var savedKey = '';
+  try { savedKey = localStorage.getItem('stylelens_pro_key') || ''; } catch (e) {}
 
-  function applyPreset(key) {
-    const p = presets[key];
-    if (!p) return;
-    document.querySelectorAll('.preset-btn').forEach(function(b) {
-      b.classList.toggle('is-active', b.getAttribute('data-preset') === key);
-    });
-    const btn = document.getElementById('wb-sample');
-    btn.textContent = p.label;
-    Object.assign(btn.style, p.style);
-    document.getElementById('wb-meta').textContent = p.meta;
-    const badge = document.getElementById('wb-badge');
-    badge.textContent = p.badge;
-    badge.className = p.pass ? 'contrast-pill pill-pass' : 'contrast-pill pill-fail';
-    document.getElementById('wb-code').textContent = p.out;
+  function el(id) { return document.getElementById(id); }
+
+  function setStatus(msg, isErr) {
+    var box = el('wb-status');
+    box.textContent = msg;
+    box.className = isErr ? 'status-msg err' : 'status-msg';
   }
 
-  document.querySelectorAll('.preset-btn').forEach(function(b) {
-    b.addEventListener('click', function() { applyPreset(b.getAttribute('data-preset')); });
-  });
-  applyPreset('cta');
+  function downloadFile(name, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function triggerUpsell(reason) {
+    el('wb-upsell-text').textContent = reason;
+    el('wb-upsell').hidden = false;
+    fetch('/api/upsell-event', { method: 'POST' }).catch(function() {});
+  }
+
+  async function copyStr(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus('Copied ' + label + '.', false);
+    } catch (e) {
+      setStatus('Clipboard blocked. Select and copy manually.', true);
+    }
+  }
+
+  function renderCode() {
+    if (!lastData) return;
+    if (lastData.proUnlocked && lastData.exports && lastData.exports[activeFmt]) {
+      el('wb-code').textContent = lastData.exports[activeFmt];
+      return;
+    }
+    if (activeFmt === 'cssVars') {
+      el('wb-code').textContent = lastData.exportsPreview || '';
+    } else {
+      var names = { tailwindV4: 'Tailwind v4 @theme', tailwindV3: 'Tailwind v3 config', w3cJson: 'W3C Design Tokens JSON' };
+      el('wb-code').textContent = '/* ' + (names[activeFmt] || activeFmt) + ' is included in Pro Lifetime ($19 one-time). */\\n' + (lastData.exportsPreview || '');
+    }
+  }
+
+  function renderResult(data) {
+    lastData = data;
+    var pill = el('wb-tier-pill');
+    if (data.proUnlocked) {
+      pill.textContent = 'PRO ACTIVE';
+      pill.className = 'contrast-pill pill-pro';
+      el('wb-upsell').hidden = true;
+    } else {
+      pill.textContent = 'FREE PREVIEW';
+      pill.className = 'contrast-pill pill-pass';
+    }
+
+    var s = data.stats || {};
+    var statsBar = el('wb-stats');
+    statsBar.hidden = false;
+    statsBar.textContent = (s.colorCount || 0) + ' colors · ' + (s.fontCount || 0) + ' fonts · ' + (s.radiusCount || 0) + ' radii · ' + (s.spacingCount || 0) + ' spacing · ' + (s.svgCount || 0) + ' SVGs · ' + (s.contrastFailing || 0) + ' failing AA';
+
+    var colorWrap = el('wb-colors');
+    var colorEls = (data.colors || []).map(function(c) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch-chip';
+      var dot = document.createElement('span');
+      dot.className = 'swatch-dot';
+      dot.style.background = c.hex;
+      var txt = document.createElement('span');
+      txt.textContent = c.hex;
+      btn.appendChild(dot);
+      btn.appendChild(txt);
+      btn.addEventListener('click', function() { copyStr(c.hex, c.hex); });
+      return btn;
+    });
+    colorWrap.replaceChildren.apply(colorWrap, colorEls);
+
+    var fontWrap = el('wb-fonts');
+    var fontEls = (data.fonts || []).map(function(f) {
+      var sp = document.createElement('span');
+      sp.className = 'font-pill';
+      sp.textContent = f.name;
+      return sp;
+    });
+    fontWrap.replaceChildren.apply(fontWrap, fontEls);
+
+    var auditWrap = el('wb-audit');
+    var rows = (data.contrastRows || []).slice(0, data.proUnlocked ? 6 : 3).map(function(r) {
+      var line = document.createElement('div');
+      line.className = 'audit-line';
+      var left = document.createElement('span');
+      left.textContent = r.fgHex + ' on ' + r.bgHex;
+      var right = document.createElement('span');
+      right.className = 'contrast-pill ' + (r.passes ? 'pill-pass' : 'pill-fail');
+      right.textContent = r.ratio + ':1 ' + r.label;
+      line.appendChild(left);
+      line.appendChild(right);
+      return line;
+    });
+    auditWrap.replaceChildren.apply(auditWrap, rows);
+    el('btn-copy-svg').textContent = 'SVGs (' + (s.svgCount || 0) + ')';
+    renderCode();
+  }
+
+  async function runInspect(targetUrl) {
+    var btn = el('btn-inspect');
+    btn.disabled = true;
+    btn.textContent = 'Scanning...';
+    setStatus('Fetching public HTML & stylesheets from ' + targetUrl + '...', false);
+    try {
+      var resp = await fetch('/api/inspect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: targetUrl, licenseKey: savedKey })
+      });
+      var data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        setStatus(data.error || 'Could not inspect this URL.', true);
+        return;
+      }
+      renderResult(data);
+      setStatus('Extracted tokens from ' + data.url + ' (' + (data.stats.stylesheetsFetched || 0) + ' stylesheet(s)).', false);
+    } catch (e) {
+      setStatus('Network error while scanning website.', true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Inspect URL';
+    }
+  }
 
   async function startCheckout(statusId) {
-    const box = document.getElementById(statusId);
+    var box = el(statusId);
     box.className = 'status-msg';
     box.textContent = 'Opening secure checkout...';
     try {
-      const resp = await fetch('/api/account/guest-checkout', {
+      var resp = await fetch('/api/account/guest-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productId: 'stylelens', planSlug: 'pro' })
       });
-      const data = await resp.json();
-      const checkoutUrl = data.checkoutUrl || data.url;
+      var data = await resp.json();
+      var checkoutUrl = data.checkoutUrl || data.url;
       if (!resp.ok || !checkoutUrl) {
         box.className = 'status-msg err';
         box.textContent = data.error || 'Checkout could not be started. Try again shortly.';
@@ -516,14 +713,107 @@ export function renderLandingPage(amoUrl: string): string {
     }
   }
 
-  document.getElementById('hero-buy-btn').addEventListener('click', function() { startCheckout('hero-status'); });
-  document.getElementById('pricing-buy-btn').addEventListener('click', function() { startCheckout('pricing-status'); });
+  el('inspect-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var u = el('inspect-url').value.trim();
+    if (!u) return setStatus('Enter a public website URL first.', true);
+    runInspect(u);
+  });
+
+  document.querySelectorAll('.sample-controls .preset-btn').forEach(function(b) {
+    b.addEventListener('click', function() {
+      document.querySelectorAll('.sample-controls .preset-btn').forEach(function(x) { x.classList.remove('is-active'); });
+      b.classList.add('is-active');
+      var u = b.getAttribute('data-url');
+      el('inspect-url').value = u;
+      runInspect(u);
+    });
+  });
+
+  document.querySelectorAll('.fmt-tabs .preset-btn').forEach(function(b) {
+    b.addEventListener('click', function() {
+      document.querySelectorAll('.fmt-tabs .preset-btn').forEach(function(x) { x.classList.remove('is-active'); });
+      b.classList.add('is-active');
+      activeFmt = b.getAttribute('data-fmt');
+      renderCode();
+    });
+  });
+
+  el('btn-copy-fmt').addEventListener('click', function() {
+    if (!lastData) return setStatus('Inspect a URL first.', true);
+    if (!lastData.proUnlocked) {
+      triggerUpsell('Full 4-format token exports require a $19 one-time Pro Lifetime key.');
+      return;
+    }
+    copyStr(lastData.exports[activeFmt] || '', activeFmt);
+  });
+
+  el('btn-dl-csv').addEventListener('click', function() {
+    if (!lastData) return setStatus('Inspect a URL first.', true);
+    if (!lastData.proUnlocked) {
+      triggerUpsell('Downloadable WCAG contrast CSV audit reports require a $19 one-time Pro Lifetime key.');
+      return;
+    }
+    downloadFile('wcag-contrast-audit.csv', lastData.auditCsv || '', 'text/csv;charset=utf-8');
+  });
+
+  el('btn-dl-md').addEventListener('click', function() {
+    if (!lastData) return setStatus('Inspect a URL first.', true);
+    if (!lastData.proUnlocked) {
+      triggerUpsell('Downloadable WCAG contrast Markdown reports require a $19 one-time Pro Lifetime key.');
+      return;
+    }
+    downloadFile('wcag-contrast-audit.md', lastData.auditMarkdown || '', 'text/markdown;charset=utf-8');
+  });
+
+  el('btn-copy-svg').addEventListener('click', function() {
+    if (!lastData) return setStatus('Inspect a URL first.', true);
+    if (!lastData.proUnlocked) {
+      triggerUpsell('Inline SVG markup extraction requires a $19 one-time Pro Lifetime key.');
+      return;
+    }
+    var joined = (lastData.svgs || []).map(function(s) { return '<!-- SVG #' + s.index + ' -->\\n' + s.markup; }).join('\\n\\n');
+    if (!joined) return setStatus('No inline SVGs found on that page.', false);
+    copyStr(joined, (lastData.svgs || []).length + ' SVGs');
+  });
+
+  el('btn-toggle-key').addEventListener('click', function() {
+    var box = el('key-inline-box');
+    box.hidden = !box.hidden;
+  });
+
+  el('btn-web-activate').addEventListener('click', async function() {
+    var key = el('web-key-input').value.trim();
+    if (!key) return setStatus('Paste your SL-PRO license key first.', true);
+    try {
+      var resp = await fetch('/api/license/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ licenseKey: key })
+      });
+      var data = await resp.json();
+      if (!resp.ok || !data.valid) {
+        return setStatus(data.error || 'Invalid or revoked key.', true);
+      }
+      savedKey = key;
+      try { localStorage.setItem('stylelens_pro_key', key); } catch (e) {}
+      el('key-inline-box').hidden = true;
+      setStatus('Pro Lifetime key activated. Re-running scan to unlock full exports...', false);
+      runInspect(el('inspect-url').value.trim() || 'https://stylelens.windseed.app');
+    } catch (e) {
+      setStatus('Could not reach verification server.', true);
+    }
+  });
+
+  el('btn-upsell-buy').addEventListener('click', function() { startCheckout('wb-status'); });
+  el('hero-buy-btn').addEventListener('click', function() { startCheckout('hero-status'); });
+  el('pricing-buy-btn').addEventListener('click', function() { startCheckout('pricing-status'); });
 })();
 `;
 
   return layout(
-    'StyleLens — CSS, Tailwind & Design Token Inspector for Firefox',
-    'Inspect computed CSS, fonts, colors, and WCAG contrast on hover. Export CSS variables, Tailwind v4 @theme tokens, W3C JSON, and contrast audit reports with a one-time $19 Pro license.',
+    'StyleLens — Live Web URL CSS, Tailwind & WCAG Token Inspector',
+    'Inspect any public website URL to extract colors, fonts, CSS variables, Tailwind v4 @theme tokens, W3C JSON, and WCAG 2.1 contrast audit reports. Free preview; optional $19 one-time Pro Lifetime key.',
     body,
     script,
   );
@@ -534,7 +824,7 @@ export function renderAccountPage(): string {
     <main class="doc">
       <span class="eyebrow">STYLELENS ACCOUNT</span>
       <h1>Manage your Pro license key</h1>
-      <p>Sign in with the Google account email used at checkout to mint or rotate your lifetime <strong>SL-PRO-...</strong> license key for Firefox.</p>
+      <p>Sign in with the Google account email used at checkout to mint or rotate your lifetime <strong>SL-PRO-...</strong> license key for both the Web URL Inspector and the browser extension.</p>
 
       <section class="card" id="acct-card" style="margin-top:20px;">
         <div id="acct-loading">Checking sign-in status...</div>
@@ -553,7 +843,7 @@ export function renderAccountPage(): string {
           <div id="key-panel" hidden>
             <div class="key-box" id="key-value"></div>
             <button type="button" class="btn btn-teal btn-sm" id="btn-copy-key">Copy License Key</button>
-            <p class="meta-note">Save this key — generating a new one revokes the previous key. Paste it in the StyleLens popup under the <strong>Pro</strong> tab.</p>
+            <p class="meta-note">Save this key — generating a new one revokes the previous key. Paste it in the Web URL Inspector or the extension <strong>Pro</strong> tab.</p>
           </div>
           <div id="acct-status" class="status-msg"></div>
         </div>
@@ -564,12 +854,12 @@ export function renderAccountPage(): string {
   const script = `
 (function() {
   async function loadAccount() {
-    const loading = document.getElementById('acct-loading');
-    const outBox = document.getElementById('acct-signed-out');
-    const inBox = document.getElementById('acct-signed-in');
+    var loading = document.getElementById('acct-loading');
+    var outBox = document.getElementById('acct-signed-out');
+    var inBox = document.getElementById('acct-signed-in');
     try {
-      const resp = await fetch('/api/account/me?productId=stylelens', { credentials: 'include' });
-      const data = await resp.json();
+      var resp = await fetch('/api/account/me?productId=stylelens', { credentials: 'include' });
+      var data = await resp.json();
       loading.hidden = true;
       if (!data.signedIn || !data.user) {
         outBox.hidden = false;
@@ -577,7 +867,7 @@ export function renderAccountPage(): string {
       }
       inBox.hidden = false;
       document.getElementById('acct-email').textContent = data.user.email || '';
-      const active = Boolean(data.entitlement && data.entitlement.active);
+      var active = Boolean(data.entitlement && data.entitlement.active);
       document.getElementById('acct-entitlement').textContent = active
         ? 'Plan status: Pro Lifetime Active'
         : 'Plan status: Free (no Pro Lifetime license found on this email)';
@@ -589,11 +879,11 @@ export function renderAccountPage(): string {
   }
 
   document.getElementById('btn-mint').addEventListener('click', async function() {
-    const status = document.getElementById('acct-status');
+    var status = document.getElementById('acct-status');
     status.className = 'status-msg';
     status.textContent = 'Generating key...';
-    const resp = await fetch('/api/license/mint', { method: 'POST', credentials: 'include' });
-    const data = await resp.json();
+    var resp = await fetch('/api/license/mint', { method: 'POST', credentials: 'include' });
+    var data = await resp.json();
     if (!resp.ok || !data.licenseKey) {
       status.className = 'status-msg err';
       status.textContent = data.error || 'Could not generate key.';
@@ -601,11 +891,11 @@ export function renderAccountPage(): string {
     }
     document.getElementById('key-value').textContent = data.licenseKey;
     document.getElementById('key-panel').hidden = false;
-    status.textContent = 'Key ready. Copy it now and paste it in the extension popup.';
+    status.textContent = 'Key ready. Copy it now and paste it in the Web URL Inspector or extension popup.';
   });
 
   document.getElementById('btn-copy-key').addEventListener('click', async function() {
-    const key = document.getElementById('key-value').textContent || '';
+    var key = document.getElementById('key-value').textContent || '';
     try {
       await navigator.clipboard.writeText(key);
       document.getElementById('acct-status').textContent = 'Copied license key.';
@@ -615,15 +905,15 @@ export function renderAccountPage(): string {
   });
 
   document.getElementById('btn-buy-acct').addEventListener('click', async function() {
-    const status = document.getElementById('acct-status');
+    var status = document.getElementById('acct-status');
     status.textContent = 'Opening checkout...';
-    const resp = await fetch('/api/account/guest-checkout', {
+    var resp = await fetch('/api/account/guest-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ productId: 'stylelens', planSlug: 'pro' })
     });
-    const data = await resp.json();
-    const checkoutUrl = data.checkoutUrl || data.url;
+    var data = await resp.json();
+    var checkoutUrl = data.checkoutUrl || data.url;
     if (checkoutUrl) window.location.href = checkoutUrl;
     else { status.className = 'status-msg err'; status.textContent = data.error || 'Checkout unavailable.'; }
   });
@@ -651,14 +941,15 @@ export function renderPrivacyPage(): string {
       <span class="eyebrow">PRIVACY POLICY</span>
       <h1>Privacy Policy</h1>
       <p>Effective date: December 29, 2026.</p>
+      <h2>Web URL Inspector</h2>
+      <p>When you submit a public website URL on stylelens.windseed.app, our server fetches that public page and up to 4 linked stylesheets strictly on demand to extract colors, fonts, spacing, contrast ratios, and inline SVG metadata. We do not store the inspected HTML, CSS, or extracted tokens.</p>
       <h2>Browser Extension</h2>
-      <p>StyleLens inspects CSS, typography, color tokens, SVG markup, and WCAG contrast strictly inside your active browser tab after you click the toolbar button. We do not transmit page HTML, screenshots, browsing history, or scanned tokens to any server.</p>
-      <p>The extension requests minimal permissions: <code>activeTab</code>, <code>scripting</code>, and <code>storage</code>, plus optional HTTPS access to <code>stylelens.windseed.app</code> solely to verify a Pro license key when you click Activate.</p>
+      <p>The optional StyleLens browser extension inspects CSS, typography, color tokens, SVG markup, and WCAG contrast strictly inside your active browser tab after you click the toolbar button. We do not transmit page HTML, screenshots, or browsing history.</p>
       <h2>Payments &amp; Accounts</h2>
       <p>Optional $19 one-time purchases are processed by Dodo Payments. We store only your WindSeed account email, plan status, and a SHA-256 hash of your license key (never the raw key).</p>
     </main>
   `;
-  return layout('Privacy Policy — StyleLens', 'Privacy policy for the StyleLens Firefox extension and license service.', body);
+  return layout('Privacy Policy — StyleLens', 'Privacy policy for the StyleLens Web URL Inspector, extension, and license service.', body);
 }
 
 export function renderTermsPage(): string {
@@ -668,12 +959,12 @@ export function renderTermsPage(): string {
       <h1>Terms of Service</h1>
       <p>Effective date: December 29, 2026.</p>
       <h2>License</h2>
-      <p>The Free Core hover inspector may be used without charge. A StyleLens Pro Lifetime license ($19 one-time USD) grants one individual developer or designer ongoing access to design-token exports, Tailwind conversion, contrast audit downloads, and SVG extraction features.</p>
+      <p>Free preview scanning may be used without charge. A StyleLens Pro Lifetime license ($19 one-time USD) grants one individual developer or designer ongoing access to full exports, WCAG CSV/Markdown reports, Tailwind conversion, and SVG extraction on both the Web URL Inspector and browser extension.</p>
       <h2>Acceptable Use &amp; Accuracy</h2>
-      <p>StyleLens reports computed styles and WCAG contrast ratios from the rendered DOM for informational engineering and design review purposes. Contrast audit outputs do not constitute formal legal accessibility certification.</p>
+      <p>StyleLens reports publicly observable CSS rules and WCAG contrast ratios for informational engineering and design review purposes only. Contrast audit outputs do not constitute formal legal accessibility certification.</p>
       <h2>Support</h2>
       <p>Need help with a license key or order? Open <a href="/account">stylelens.windseed.app/account</a> using your checkout email or file an issue on <a href="https://github.com/WooodHead/stylelens">GitHub</a>.</p>
     </main>
   `;
-  return layout('Terms of Service — StyleLens', 'Terms of service for the StyleLens Firefox extension and Pro Lifetime license.', body);
+  return layout('Terms of Service — StyleLens', 'Terms of service for StyleLens Web URL Inspector and Pro Lifetime license.', body);
 }
