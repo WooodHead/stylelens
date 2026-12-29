@@ -174,7 +174,7 @@
     const l2 = relativeLuminance(solidBg);
     const hi = Math.max(l1, l2);
     const lo = Math.min(l1, l2);
-    return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+    return Math.floor(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
   }
 
   function wcagGrades(ratio, fontSizePx, fontWeight) {

@@ -249,7 +249,7 @@ function luminance(hex: string): number {
 function contrastRatio(fgHex: string, bgHex: string): number {
   const l1 = luminance(fgHex);
   const l2 = luminance(bgHex);
-  return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100;
+  return Math.floor(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100;
 }
 
 function gradeContrast(ratio: number): { label: string; passes: boolean } {

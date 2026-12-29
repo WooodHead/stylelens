@@ -33,6 +33,12 @@ describe('StyleLens engine', () => {
     const lowGray = Engine.wcagContrastRatio('#9CA3AF', '#FFFFFF');
     expect(lowGray).toBeLessThan(3);
     expect(Engine.wcagGrades(lowGray, '13px', 500).passes).toBe(false);
+
+    // Boundary regression: #727877 on #FFFFFF has raw ratio 4.498279 and must NOT round up to 4.5 to pass AA
+    const boundary = Engine.wcagContrastRatio('#727877', '#FFFFFF');
+    expect(boundary).toBe(4.49);
+    expect(Engine.wcagGrades(boundary, '16px', 400).passes).toBe(false);
+    expect(Engine.wcagGrades(boundary, '16px', 400).label).toBe('AA Large');
   });
 
   it('converts computed CSS into Tailwind utility classes', () => {
