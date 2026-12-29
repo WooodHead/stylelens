@@ -161,16 +161,26 @@ export default {
       }
 
       try {
-        const page = await safeFetchText(target.toString(), 600_000, 8000);
-        const cssUrls = extractStylesheetUrls(page.finalUrl, page.text);
-        const settled = await Promise.allSettled(
-          cssUrls.map((cssUrl) => safeFetchText(cssUrl, 300_000, 6000)),
-        );
-        const cssChunks = settled
-          .filter((r): r is PromiseFulfilledResult<{ finalUrl: string; contentType: string; text: string }> => r.status === 'fulfilled')
-          .map((r) => r.value.text);
+        let finalUrl = target.toString();
+        let htmlText = '';
+        let cssChunks: string[] = [];
+        if (target.hostname.toLowerCase() === 'stylelens.windseed.app') {
+          // 同域自检直接读取当前渲染 HTML，避免 Cloudflare 边缘回环 522
+          htmlText = renderLandingPage(amoUrl);
+        } else {
+          const page = await safeFetchText(target.toString(), 600_000, 8000);
+          finalUrl = page.finalUrl;
+          htmlText = page.text;
+          const cssUrls = extractStylesheetUrls(page.finalUrl, page.text);
+          const settled = await Promise.allSettled(
+            cssUrls.map((cssUrl) => safeFetchText(cssUrl, 300_000, 6000)),
+          );
+          cssChunks = settled
+            .filter((r): r is PromiseFulfilledResult<{ finalUrl: string; contentType: string; text: string }> => r.status === 'fulfilled')
+            .map((r) => r.value.text);
+        }
 
-        const extracted = extractTokensFromHtmlAndCss(page.finalUrl, page.text, cssChunks);
+        const extracted = extractTokensFromHtmlAndCss(finalUrl, htmlText, cssChunks);
         if (proUnlocked) {
           await recordFunnelEvent(env, 'web_export_pro');
         }

@@ -431,15 +431,15 @@ export function renderLandingPage(amoUrl: string): string {
           </div>
 
           <form class="url-form" id="inspect-form">
-            <input id="inspect-url" class="url-input" type="text" placeholder="https://tailwindcss.com" value="https://stylelens.windseed.app" autocomplete="off" spellcheck="false" aria-label="Website URL to inspect">
+            <input id="inspect-url" class="url-input" type="text" placeholder="https://tailwindcss.com" value="https://tailwindcss.com" autocomplete="off" spellcheck="false" aria-label="Website URL to inspect">
             <button type="submit" class="btn btn-teal btn-sm" id="btn-inspect">Inspect URL</button>
           </form>
 
           <div class="sample-controls" role="group" aria-label="Quick try websites">
             <span class="try-label">Try:</span>
-            <button type="button" class="preset-btn is-active" data-url="https://stylelens.windseed.app">stylelens</button>
-            <button type="button" class="preset-btn" data-url="https://tailwindcss.com">tailwindcss.com</button>
+            <button type="button" class="preset-btn is-active" data-url="https://tailwindcss.com">tailwindcss.com</button>
             <button type="button" class="preset-btn" data-url="https://linear.app">linear.app</button>
+            <button type="button" class="preset-btn" data-url="https://stylelens.windseed.app">stylelens</button>
           </div>
 
           <div id="wb-status" class="status-msg">Enter any public website URL above and click Inspect URL.</div>
